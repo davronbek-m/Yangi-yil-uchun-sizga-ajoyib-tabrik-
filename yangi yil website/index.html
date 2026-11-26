@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yangi Yil Mo'jizasi 2027 — Interaktiv Tabrik va Otkritka</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body,
+        button,
+        .greeting-box,
+        .game-header,
+        .winter-scenery,
+        .sky-clouds {
+            user-select: none;
+        }
+
+        input,
+        textarea {
+            user-select: text;
+        }
+
+        body {
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 40%, #f8fafc 85%, #ffffff 100%);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #0f172a;
+            position: relative;
+        }
+
+        /* --- YUQORI QISM: SUZUVCHI QISHKI BULUTLAR --- */
+        .sky-clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 100px;
+            box-shadow: 0 12px 25px rgba(14, 165, 233, 0.12), inset 0 -6px 12px rgba(186, 230, 253, 0.6);
+            animation: floatCloud linear infinite;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+
+        .cloud-1 { width: 180px; height: 55px; top: 18px; left: -200px; animation-duration: 38s; }
+        .cloud-1::before { width: 85px; height: 85px; top: -40px; left: 25px; }
+        .cloud-1::after { width: 65px; height: 65px; top: -28px; left: 90px; }
+
+        .cloud-2 { width: 220px; height: 65px; top: 45px; left: -250px; animation-duration: 52s; animation-delay: 8s; opacity: 0.75; }
+        .cloud-2::before { width: 100px; height: 100px; top: -48px; left: 35px; }
+        .cloud-2::after { width: 75px; height: 75px; top: -32px; left: 115px; }
+
+        .cloud-3 { width: 150px; height: 48px; top: 12px; left: -180px; animation-duration: 44s; animation-delay: 20s; opacity: 0.9; }
+        .cloud-3::before { width: 70px; height: 70px; top: -32px; left: 20px; }
+        .cloud-3::after { width: 55px; height: 55px; top: -22px; left: 75px; }
+
+        .cloud-1 { translate: calc(var(--parallax-x, 0px) * 0.2) calc(var(--parallax-y, 0px) * 0.2); }
+        .cloud-2 { translate: calc(var(--parallax-x, 0px) * 0.4) calc(var(--parallax-y, 0px) * 0.3); }
+        .cloud-3 { translate: calc(var(--parallax-x, 0px) * 0.6) calc(var(--parallax-y, 0px) * 0.4); }
+
+        @keyframes floatCloud {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 450px)); }
+        }
+
+        /* Bulutlar orasidan uchib o'tuvchi Qorbobo chanalari */
+        .flying-sleigh {
+            position: fixed;
+            top: 75px;
+            left: -250px;
+            font-size: 28px;
+            z-index: 4;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 10px rgba(2, 132, 199, 0.25));
+            animation: flySleigh 20s linear infinite;
+            white-space: nowrap;
+        }
+
+        .flying-sleigh::after {
+            content: '✨ ✦ ✨';
+            position: absolute;
+            right: 100%;
+            top: 50%;
+            opacity: 0.8;
+            animation: twinkle 0.8s ease-in-out infinite;
+        }
+
+        @keyframes flySleigh {
+            0% { transform: translateX(0) translateY(0) rotate(-3deg); }
+            50% { transform: translateX(calc(50vw + 125px)) translateY(-18px) rotate(2deg); }
+            100% { transform: translateX(calc(100vw + 350px)) translateY(5px) rotate(-2deg); }
+        }
+
+        /* --- PASTKI QISM: ARCHALAR VA QISHKI MANZARA --- */
+        .winter-scenery {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 36vh;
+            min-height: 210px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .winter-scenery svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.75); }
+        }
+        .ornament {
+            animation: twinkle 1.8s infinite ease-in-out;
+            transform-origin: center;
+        }
+        .ornament:nth-child(odd) { animation-delay: 0.9s; }
+
+        canvas#mainCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        /* --- YUQORI PANEL: TAYMER VA MUSIQA --- */
+        .top-bar {
+            position: fixed;
+            top: 16px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .countdown-pill, .music-btn {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid #bae6fd;
+            border-radius: 50px;
+            padding: 9px 16px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0369a1;
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14);
+        }
+
+        .music-btn {
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .music-btn:hover { transform: scale(1.05); background: #ffffff; }
+
+        /* --- 1-BOSQICH: MINI O'YIN EKRANI --- */
+        #gameScreen {
+            position: relative;
+            z-index: 15;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 72px 20px 30px;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .game-header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            padding: 15px 26px;
+            border-radius: 24px;
+            border: 2px solid #e0f2fe;
+            box-shadow: 0 15px 35px rgba(14, 165, 233, 0.15);
+            max-width: 440px;
+        }
+
+        .game-header h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0369a1;
+            margin-bottom: 4px;
+        }
+
+        .game-header p {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .score-dots {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: #ef4444;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.75);
+            transform: scale(1.25);
+        }
+
+        .santa-arena {
+            position: relative;
+            width: 90%;
+            max-width: 850px;
+            height: 48vh;
+            height: 48dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #santa {
+            position: absolute;
+            font-size: 78px;
+            cursor: crosshair;
+            filter: drop-shadow(0 15px 15px rgba(0, 0, 0, 0.18));
+            transition: transform 0.08s linear;
+        }
+
+        #santaSpeech {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffff;
+            color: #0f172a;
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border: 1px solid #bae6fd;
+        }
+
+        .snowball-launcher { text-align: center; }
+
+        .snowball-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
+            border: 4px solid #ffffff;
+            box-shadow: 0 15px 30px rgba(14, 165, 233, 0.3), inset 0 -5px 15px rgba(148, 163, 184, 0.4);
+            font-size: 35px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+        }
+
+        .snowball-btn:hover { transform: scale(1.08); }
+        .snowball-btn:active { transform: scale(0.9); }
+
+        .hint-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0369a1;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* --- 2-BOSQICH: ISM KIRITISH VA TABRIK EKRANI --- */
+        #greetingScreen {
+            display: none;
+            opacity: 0;
+            position: relative;
+            z-index: 25;
+            width: 92%;
+            max-width: 560px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 2px solid #ffffff;
+            border-radius: 28px;
+            padding: 36px 26px;
+            text-align: center;
+            box-shadow: 0 25px 65px rgba(14, 165, 233, 0.25);
+            transform: scale(0.9);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #greetingScreen.visible {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+            max-height: calc(100vh - 110px);
+            max-height: calc(100dvh - 110px);
+            overflow-y: auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        h1 {
+            font-size: 25px;
+            font-weight: 800;
+            color: #0369a1;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 13.5px;
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+
+        input {
+            width: 100%;
+            max-width: 320px;
+            padding: 13px 18px;
+            border-radius: 16px;
+            border: 2px solid #7dd3fc;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            margin-bottom: 16px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 20px rgba(2, 132, 199, 0.25);
+        }
+
+        input.shake {
+            animation: shakeInput 0.4s ease;
+            border-color: #ef4444;
+        }
+
+        @keyframes shakeInput {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .greeting-box {
+            display: none;
+            min-height: 135px;
+            background: linear-gradient(145deg, #f0f9ff, #ffffff);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 22px;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.65;
+            color: #1e293b;
+            border: 2px solid #facc15;
+            box-shadow: 0 10px 25px rgba(250, 204, 21, 0.15);
+            white-space: pre-line;
+        }
+
+        .greeting-box.show-box {
+            display: flex;
+            animation: popText 0.45s ease forwards;
+        }
+
+        @keyframes popText {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 13px 20px;
+            transition: 0.25s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover { transform: translateY(-2px); }
+
+        .btn-secondary {
+            display: none;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .btn-gold {
+            display: none;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.3s;
+            z-index: 60;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 480px) {
+            .top-bar { left: 10px; right: 10px; top: 10px; }
+            .countdown-pill, .music-btn { padding: 8px 10px; font-size: 10px; }
+            #gameScreen { padding: 70px 12px 20px; }
+            .game-header { padding: 12px 16px; }
+            .game-header h2 { font-size: 16px; }
+            .game-header p { font-size: 12px; }
+            .santa-arena { width: 100%; }
+            #greetingScreen { padding: 24px 16px; }
+            h1 { font-size: 21px; }
+            .action-btn { padding: 11px 14px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- QO'SHIQNI ULASH JOYI -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+        <source src="Sia - Snowman.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- YUQORI PANEL: TAYMER VA MUSIQA -->
+    <div class="top-bar">
+        <div class="countdown-pill" id="countdown">⏳ Yuklanmoqda...</div>
+        <button type="button" class="music-btn" id="musicToggle" onclick="toggleMusic()">🔇 Musiqa: O'chiq</button>
+    </div>
+
+    <!-- YUQORI QISM: BULUTLAR VA UCHUVCHI QORBOBO CHANASI -->
+    <div class="sky-clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+    </div>
+    <div class="flying-sleigh">🦌🦌🛷🎅✨</div>
+
+    <!-- PASTKI QISM: QISHKI ARCHALAR VA QOR ODAM -->
+    <div class="winter-scenery">
+        <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="#e2f1fc" d="M0,192 C320,110 520,250 860,170 C1120,110 1320,180 1440,150 L1440,320 L0,320 Z"></path>
+
+            <!-- Chap tomondagi archalar -->
+            <g transform="translate(80, 115)">
+                <polygon points="35,0 0,60 70,60" fill="#15803d"/>
+                <polygon points="35,35 -10,105 80,105" fill="#166534"/>
+                <polygon points="35,75 -18,150 88,150" fill="#14532d"/>
+                <rect x="28" y="150" width="14" height="25" fill="#78350f"/>
+            </g>
+
+            <!-- O'ng tomondagi bezatilgan katta archa -->
+            <g transform="translate(1160, 55)">
+                <polygon points="65,15 15,95 115,95" fill="#16a34a"/>
+                <polygon points="65,60 5,155 125,155" fill="#15803d"/>
+                <polygon points="65,110 -10,220 140,220" fill="#166534"/>
+                <rect x="53" y="220" width="24" height="35" fill="#78350f"/>
+                <polygon points="65,0 69,11 81,11 71,18 75,29 65,22 55,29 59,18 49,11 61,11" fill="#facc15"/>
+                <circle class="ornament" cx="48" cy="78" r="6" fill="#ef4444"/>
+                <circle class="ornament" cx="82" cy="82" r="6" fill="#facc15"/>
+                <circle class="ornament" cx="38" cy="135" r="7" fill="#3b82f6"/>
+                <circle class="ornament" cx="72" cy="130" r="7" fill="#ef4444"/>
+                <circle class="ornament" cx="98" cy="142" r="6" fill="#f97316"/>
+                <circle class="ornament" cx="28" cy="195" r="8" fill="#facc15"/>
+                <circle class="ornament" cx="65" cy="190" r="8" fill="#ec4899"/>
+                <circle class="ornament" cx="105" cy="200" r="7" fill="#38bdf8"/>
+            </g>
+
+            <!-- Sovg'alar -->
+            <g transform="translate(1110, 235)">
+                <rect x="0" y="10" width="36" height="32" rx="4" fill="#ef4444"/>
+                <rect x="15" y="10" width="6" height="32" fill="#facc15"/>
+                <rect x="0" y="23" width="36" height="6" fill="#facc15"/>
+                <rect x="42" y="18" width="28" height="24" rx="4" fill="#3b82f6"/>
+                <rect x="53" y="18" width="6" height="24" fill="#ffffff"/>
+            </g>
+
+            <!-- Qor odam -->
+            <g transform="translate(230, 155)">
+                <circle cx="40" cy="95" r="32" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>
+                <circle cx="40" cy="52" r="23" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>
+                <circle cx="40" cy="20" r="16" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>
+                <rect x="24" y="33" width="32" height="8" rx="4" fill="#ef4444"/>
+                <rect x="44" y="36" width="8" height="22" rx="3" fill="#ef4444"/>
+                <circle cx="34" cy="16" r="2.2" fill="#0f172a"/>
+                <circle cx="46" cy="16" r="2.2" fill="#0f172a"/>
+                <polygon points="40,20 56,23 40,25" fill="#f97316"/>
+                <circle cx="40" cy="50" r="2.5" fill="#0f172a"/>
+                <circle cx="40" cy="62" r="2.5" fill="#0f172a"/>
+                <rect x="26" y="4" width="28" height="4" fill="#1e293b"/>
+                <rect x="30" y="-12" width="20" height="16" fill="#1e293b"/>
+            </g>
+
+            <path fill="#ffffff" d="M0,245 C280,295 620,210 980,260 C1220,290 1360,240 1440,255 L1440,320 L0,320 Z"></path>
+        </svg>
+    </div>
+
+    <canvas id="mainCanvas"></canvas>
+
+    <!-- 1-BOSQICH: QORBOBOGA QOR OTISH O'YINI -->
+    <div id="gameScreen">
+        <div class="game-header">
+            <h2>🎯 Qorboboni Nishonga Oling!</h2>
+            <p>Qorbobo bulutlar ostida qochmoqda! Unga <b>4 marta</b> qor tekkizing</p>
+            <div class="score-dots">
+                <div class="dot" id="dot1"></div>
+                <div class="dot" id="dot2"></div>
+                <div class="dot" id="dot3"></div>
+                <div class="dot" id="dot4"></div>
+            </div>
+        </div>
+
+        <div class="santa-arena" id="arena">
+            <div id="santa" onclick="throwSnowball(true)">
+                <div id="santaSpeech">Ho-ho-ho! Tutib ko'r-chi! ❄️</div>
+                🎅
+            </div>
+        </div>
+
+        <div class="snowball-launcher">
+            <button class="snowball-btn" onclick="throwSnowball(false)">⚪</button>
+            <div class="hint-text">Qorboboni ustiga bosing yoki qor oting!</div>
+        </div>
+    </div>
+
+    <!-- 2-BOSQICH: ISM KIRITISH VA MUSHAKBOZLIK BILAN TABRIK -->
+    <div id="greetingScreen">
+        <span class="badge">✨ Yangi Yil 2027 ✨</span>
+        <h1 id="screenTitle">Ismingizni Kiriting</h1>
+        <p class="subtitle" id="screenSubtitle">Shaxsiy tabrik va mushakbozlikni ochish uchun ismingizni yozing</p>
+
+        <input type="text" id="userName" maxlength="40" autocomplete="name" placeholder="Masalan: Davronbek..." onkeydown="if(event.key==='Enter') revealGreeting()">
+
+        <div class="greeting-box" id="greetingText"></div>
+
+        <div class="btn-group">
+            <button class="action-btn btn-primary" id="mainActionBtn" onclick="revealGreeting()">🎁 Tabrikni ochish</button>
+            <button class="action-btn btn-secondary" id="copyBtn" onclick="copyGreeting()">📋 Nusxa</button>
+            <button class="action-btn btn-secondary" id="shareBtn" onclick="shareGreeting()">📣 Telegramda ulashish</button>
+            <button class="action-btn btn-gold" id="downloadBtn" onclick="downloadPostcard()">📩 Otkritkani chatga yuborish</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Tayyor!</div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            const firstName = tg.initDataUnsafe?.user?.first_name;
+            if (firstName) {
+                document.getElementById('userName').value = firstName;
+            }
+        }
+
+        function haptic(type, style) {
+            if (!tg?.initDataUnsafe?.user?.id || !tg.HapticFeedback) return;
+            if (type === 'notification' && typeof tg.HapticFeedback.notificationOccurred === 'function') {
+                tg.HapticFeedback.notificationOccurred(style || 'success');
+            } else if (type !== 'notification' && typeof tg.HapticFeedback.impactOccurred === 'function') {
+                tg.HapticFeedback.impactOccurred(style || 'medium');
+            }
+        }
+
+        // --- YANGI YILGACHA JONLI TAYMER ---
+        function updateCountdown() {
+            const now = new Date();
+            const nextYear = 2027;
+            const target = new Date(nextYear, 0, 1, 0, 0, 0);
+            const diff = target - now;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('countdown').innerText = `🎄 ${nextYear}-yilga: ${days}k ${hours}s ${mins}d ${secs}s`;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // --- OVOZ EFFEKTLARI ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playThrowSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.18);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.18);
+        }
+
+        function playHitSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(780, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playFireworkBoom() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const bufferSize = audioCtx.sampleRate * 0.5;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(800, audioCtx.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.5);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.38, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start();
+        }
+
+        // --- FON MUSIQASI ---
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        let isMusicPlaying = false;
+
+        function startMusicAuto() {
+            if (!isMusicPlaying) {
+                bgMusic.volume = 0.45;
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicToggle.innerText = "🔊 Musiqa: Yoniq";
+                }).catch(() => {});
+            }
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                musicToggle.innerText = "🔇 Musiqa: O'chiq";
+            } else {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicToggle.innerText = "🔊 Musiqa: Yoniq";
+                }).catch(() => {
+                    showToast("Musiqa fayli topilmadi");
+                });
+            }
+        }
+
+        bgMusic.addEventListener('error', () => {
+            musicToggle.innerText = "🔇 Musiqa: O'chiq";
+            isMusicPlaying = false;
+            showToast("Musiqa faylini o'qib bo'lmadi");
+        });
+
+        // --- QORBOBO 2D QOCHISH O'YINI ---
+        const santa = document.getElementById('santa');
+        const santaSpeech = document.getElementById('santaSpeech');
+        const arena = document.getElementById('arena');
+        let hits = 0;
+        let santaX = 0, santaY = 0;
+        let vx = 3.2, vy = 2.4;
+        let gameActive = true;
+        let flyingSnowballs = [];
+
+        const phrases = [
+            "Voy, tegdi! ❄️ Endi tutolmaysan!",
+            "Chapdaman! Yo'q, o'ngda! 🎯 Yana 1 ta!",
+            "Ajoyib! 3 ta zarba! 🎯 Shunga o'xshadi!",
+            "Taslim bo'ldim! Tabriging tayyor! 🎁"
+        ];
+
+        let activeSantaVoice = null;
+
+        function playSantaVoice(hitNumber) {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (activeSantaVoice) {
+                activeSantaVoice.pause();
+                activeSantaVoice.currentTime = 0;
+            }
+
+            const mp3 = new Audio(`ovoz${hitNumber}.mp3`);
+            mp3.playbackRate = 1.25;
+            activeSantaVoice = mp3;
+            mp3.addEventListener('ended', () => {
+                if (activeSantaVoice === mp3) activeSantaVoice = null;
+            });
+            mp3.play().catch(() => {
+                speakSanta(phrases[hitNumber - 1]);
+            });
+        }
+
+        function speakSanta(text) {
+            if (!('speechSynthesis' in window)) return;
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s,!?'.!-]/gu, ''));
+            utterance.lang = 'uz-UZ';
+            utterance.rate = 1.45;
+            utterance.pitch = 0.75;
+            utterance.volume = 1;
+
+            const voices = window.speechSynthesis.getVoices();
+            const uzbekVoice = voices.find(voice => voice.lang.toLowerCase().startsWith('uz'));
+            if (uzbekVoice) utterance.voice = uzbekVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function moveSanta2D() {
+            if (!gameActive) return;
+            const maxX = (arena.offsetWidth / 2) - 55;
+            const maxY = (arena.offsetHeight / 2) - 55;
+
+            santaX += vx;
+            santaY += vy;
+
+            if (santaX > maxX || santaX < -maxX) {
+                vx = -vx;
+                santaX = Math.max(-maxX, Math.min(maxX, santaX));
+            }
+            if (santaY > maxY || santaY < -maxY) {
+                vy = -vy;
+                santaY = Math.max(-maxY, Math.min(maxY, santaY));
+            }
+
+            if (Math.random() < 0.02) {
+                vx = (Math.random() > 0.5 ? 1 : -1) * (2.5 + hits * 1.4);
+                vy = (Math.random() > 0.5 ? 1 : -1) * (2.0 + hits * 1.2);
+            }
+
+            const dir = vx >= 0 ? 1 : -1;
+            santa.style.transform = `translate(${santaX}px, ${santaY}px) scaleX(${dir})`;
+            santaSpeech.style.transform = `translateX(-50%) scaleX(${dir})`;
+
+            requestAnimationFrame(moveSanta2D);
+        }
+        moveSanta2D();
+
+        function throwSnowball(directHit) {
+            if (!gameActive) return;
+            startMusicAuto();
+            playThrowSound();
+
+            const santaRect = santa.getBoundingClientRect();
+            const targetX = santaRect.left + santaRect.width / 2;
+            const targetY = santaRect.top + santaRect.height / 2;
+
+            flyingSnowballs.push({
+                x: window.innerWidth / 2,
+                y: window.innerHeight - 90,
+                tx: targetX,
+                ty: targetY,
+                progress: 0,
+                isHit: directHit
+            });
+        }
+
+        function registerHit(x, y) {
+            if (!gameActive || hits >= 4) return;
+            hits++;
+            haptic('impact', 'medium');
+            playHitSound();
+            document.getElementById(`dot${hits}`).classList.add('active');
+            santaSpeech.innerText = phrases[hits - 1];
+            playSantaVoice(hits);
+            createSparkBurst(x, y, 40);
+
+            vx = (Math.random() > 0.5 ? 1 : -1) * (3.5 + hits * 1.6);
+            vy = (Math.random() > 0.5 ? 1 : -1) * (3.0 + hits * 1.4);
+
+            if (hits >= 4) {
+                gameActive = false;
+                setTimeout(() => {
+                    document.getElementById('gameScreen').style.opacity = '0';
+                    document.getElementById('gameScreen').style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        document.getElementById('gameScreen').style.display = 'none';
+                        const gScreen = document.getElementById('greetingScreen');
+                        gScreen.classList.add('visible');
+                        document.getElementById('userName').focus();
+                    }, 500);
+                }, 750);
+            }
+        }
+
+        // --- TABRIKLAR, TYPEWRITER EFFEKT VA OTKRITKA ---
+        const greetings = [
+            "Yangi yil xonadoningizga fayz-u baraka, qalbingizga esa cheksiz quvonch olib kelsin! O‘ylagan barcha ezgu niyatlaringiz ushaladigan yil bo‘lsin!",
+            "Eski yilda qolgan barcha tashvishlar qor kabi erib ketsin! Yangi yil sizga yangi zafarlar, mustahkam sog‘lik va unutilmas baxtli lahzalarni tuhfa etsin!",
+            "Yangi yilning har bir kuni siz uchun yangi imkoniyatlar eshigini ochsin. Omad doimo hamrohingiz, yaqinlaringiz esa hamisha yoningizda bo‘lsin!",
+            "Mo‘jizalar yili muborak bo‘lsin! Bu yil hamyoningiz daromadga, uyingiz kulguga, hayotingiz esa yorqin g‘alabalarga to‘lsin!",
+            "Yangi yil sizga shunday baxt olib kelsinki, uni sanab adog‘iga yeta olmang! Har bir tongingiz xushxabarlar bilan boshlansin!",
+            "Kirib kelayotgan Yangi yil hayotingizdagi eng yorqin sahifani ochsin! Orzularingiz rejalarga, rejalaringiz esa albatta haqiqatga aylansin!",
+            "Yangi yil sizni yangicha kuch, iliq do‘stlik va maroqli yutuqlarga yetaklasin!",
+            "Bu yil uyingizdan muammo emas, kulgu va mehr chiqsin. Har tong yangi umid bilan ochilsin!",
+            "Yangi yil 2027 sizga yorug‘ yo‘l, muqaddas tinchlik va go‘zal xotiralar olib kelsin!",
+            "Qadamingizga omad, qalbingizga sabr, qo‘lingizga esa mehrli ishlar nasib bo‘lsin!",
+            "Yangi yil o‘zbekona ziyofatlar, yaqinlar bilan bag‘oyat jo‘shqin lahzalarga to‘lsin!",
+            "Do‘stlarim! Siz bilan kechgan lahzalar esdalikda oltin kabi porlayveradi. Yangi yil muborak!",
+            "Bir yil 365 kun — 365 ta yangi imkoniyat. Har kunini g‘alaba bilan yozing!",
+            "Kutilgan g‘alaba sizga osonroq yetib borishi uchun hamma tashvishlaringiz yo‘qolsin!",
+            "Yangi yilda har bir rejangiz alifboga tushguncha emas, hayotga aylansin!",
+            "Bu yil osh pishayotgan uyingizdan yig‘lash emas, kulgular eshitilsin!",
+            "Yangi yilga kelayotgan siz: omadsiz kun bormidi — yo‘q! Faqat omadli kunlar hali oldinda.",
+            "Sizga shunday do‘stlar, shunday daromad va shunday dam olishlar tilaymiki, ish ham to‘xtab qoladi!",
+            "Yuragingizdagi yorqinlik hech kimni uxlashga majbur etmasin, kuchga aylansin!",
+            "Yangi yil sizning sa‘yingizni osonlikka, g‘amlaringizni quvonchga, orzularingizni haqiqatga aylatsin!",
+            "Sog‘-salomat yashash — eng katta boylik. Yangi yilda sog‘ligingiz avvalgidan kuchli bo‘lsin!",
+            "Oila a’zolaringizga mehr, do‘stlaringizga sadoqat, raqiblaringizga esa munosib raqobat tilayman!",
+            "Yangi yilning birinchi tongi sizga birinchi g‘alaba, birinchi ko‘ngildagi erkinlik bersin!",
+            "Yomg‘irli kunlarda ham kayfiyatingiz quyoshli bo‘lsin.\nYangi yil muborak!",
+            "Hayotingizga kirib kelayotgan qimmatbaho lahzalar har doim yoningizda bo‘lsin!",
+            "Yangi yilda porloq umidlar, fidoyi do‘stlar,\naniq maqsadlar va baxtli natijalar bo‘lsin!",
+            "Uyingizga musaffo hayot, qalbingizga tinchlik, cho‘ntagingizga esa ishonchli imkoniyatlar kirib kelsin!",
+            "Yangi yilga birinchi qadam qo‘yganingizda, eski ortiqcha g‘amlar ortda qolsin!",
+            "Sizga yorqin tabassumlar, yangi taassurotlar va barcha ezgu rejalaringiz ushalishini tilayman!",
+            "Yangi yil 2027 — baxtli yo‘l, aniq maqsad, samimiy tilak va unutilmas yutuqlar olib kelsin!"
+        ];
+
+        let greetingOrder = [];
+        let greetingCursor = 0;
+        let lastIndex = -1;
+        let isGreetingOpened = false;
+        let currentFullText = "";
+        let typeInterval;
+
+        function typeWriterEffect(element, text) {
+            clearInterval(typeInterval);
+            element.textContent = "";
+            let i = 0;
+            typeInterval = setInterval(() => {
+                element.textContent += text.charAt(i);
+                i++;
+                if (i >= text.length) clearInterval(typeInterval);
+            }, 22);
+        }
+
+        function nextGreeting() {
+            if (greetingCursor >= greetingOrder.length) {
+                greetingOrder = greetings.map((_, index) => index);
+                for (let i = greetingOrder.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [greetingOrder[i], greetingOrder[j]] = [greetingOrder[j], greetingOrder[i]];
+                }
+                if (greetingOrder.length > 1 && greetingOrder[0] === lastIndex) {
+                    [greetingOrder[0], greetingOrder[1]] = [greetingOrder[1], greetingOrder[0]];
+                }
+                greetingCursor = 0;
+            }
+
+            lastIndex = greetingOrder[greetingCursor];
+            return greetings[greetingOrder[greetingCursor++]];
+        }
+
+        function revealGreeting() {
+            const nameInput = document.getElementById('userName');
+            const name = nameInput.value.trim().replace(/\s+/g, ' ').slice(0, 40);
+
+            if (!name) {
+                nameInput.classList.remove('shake');
+                void nameInput.offsetWidth;
+                nameInput.classList.add('shake');
+                nameInput.placeholder = "Iltimos, avval ismingizni yozing!";
+                return;
+            }
+
+            currentFullText = `Aziz ${name}! ` + nextGreeting();
+            const box = document.getElementById('greetingText');
+
+            box.classList.remove('show-box');
+            void box.offsetWidth;
+            box.classList.add('show-box');
+            typeWriterEffect(box, currentFullText);
+
+            if (!isGreetingOpened) {
+                isGreetingOpened = true;
+                document.getElementById('screenTitle').innerText = `Bayramingiz Muborak, ${name}!`;
+                document.getElementById('screenSubtitle').innerText = "Yana boshqa tilaklarni ham ko'rishingiz mumkin";
+                document.getElementById('mainActionBtn').innerText = "🎲 Boshqa tabrik";
+                document.getElementById('copyBtn').style.display = "inline-block";
+                document.getElementById('shareBtn').style.display = "inline-block";
+                document.getElementById('downloadBtn').style.display = "inline-block";
+            } else {
+                document.getElementById('screenTitle').innerText = `Bayramingiz Muborak, ${name}!`;
+            }
+
+            launchFireworksShow();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function copyGreeting() {
+            if (!currentFullText) {
+                showToast("Avval tabrikni oching");
+                return;
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(currentFullText)
+                    .then(() => showToast("Tabrik nusxalandi!"))
+                    .catch(() => copyGreetingFallback());
+            } else {
+                copyGreetingFallback();
+            }
+        }
+
+        function copyGreetingFallback() {
+            if (!currentFullText) {
+                showToast("Avval tabrikni oching");
+                return;
+            }
+            const textArea = document.createElement('textarea');
+            textArea.value = currentFullText;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            const copied = document.execCommand('copy');
+            textArea.remove();
+            showToast(copied ? "Tabrik nusxalandi!" : "Nusxa olishda xatolik");
+        }
+
+        function shareGreeting() {
+            if (!currentFullText) {
+                showToast("Avval tabrikni oching");
+                return;
+            }
+
+            const shareUrl = `${location.origin}${location.pathname}`;
+            const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(currentFullText)}`;
+            if (tg?.initDataUnsafe?.user?.id) {
+                tg.openTelegramLink(telegramUrl);
+            } else {
+                window.open(telegramUrl, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        // Tayyor chiroyli PNG otkritka yaratish va yuklab olish
+        function downloadPostcard() {
+            if (!currentFullText) {
+                showToast("Avval tabrikni oching");
+                return;
+            }
+
+            const cardCanvas = document.createElement('canvas');
+            cardCanvas.width = 900;
+            cardCanvas.height = 600;
+            const c = cardCanvas.getContext('2d');
+
+            // Fon gradienti
+            const grad = c.createLinearGradient(0, 0, 0, 600);
+            grad.addColorStop(0, '#bae6fd');
+            grad.addColorStop(0.6, '#f0f9ff');
+            grad.addColorStop(1, '#ffffff');
+            c.fillStyle = grad;
+            c.fillRect(0, 0, 900, 600);
+
+            // Oltin ramka
+            c.strokeStyle = '#f59e0b';
+            c.lineWidth = 8;
+            c.strokeRect(25, 25, 850, 550);
+
+            // Qor parchalari bezagi
+            c.fillStyle = '#38bdf8';
+            for (let i = 0; i < 45; i++) {
+                c.beginPath();
+                c.arc(Math.random() * 840 + 30, Math.random() * 540 + 30, Math.random() * 4 + 2, 0, Math.PI * 2);
+                c.fill();
+            }
+
+            // Sarlavha
+            c.fillStyle = '#0369a1';
+            c.font = 'bold 34px Montserrat, sans-serif';
+            c.textAlign = 'center';
+            c.fillText('✨ YANGI YILINGIZ MUBORAK BO‘LSIN! ✨', 450, 110);
+
+            // Matnni ramka ichidagi maksimui balandlikka moslab yozish
+            c.fillStyle = '#1e293b';
+            const words = currentFullText.split(' ');
+            const fontSizes = [24, 22, 20, 18];
+            let wrappedLines = [];
+
+            for (const fontSize of fontSizes) {
+                c.font = `600 ${fontSize}px Montserrat, sans-serif`;
+                wrappedLines = [];
+                let line = '';
+
+                for (const word of words) {
+                    const testLine = line + word + ' ';
+                    if (c.measureText(testLine).width > 740 && line) {
+                        wrappedLines.push(line.trim());
+                        line = word + ' ';
+                    } else {
+                        line = testLine;
+                    }
+                }
+                wrappedLines.push(line.trim());
+
+                if (wrappedLines.length * (fontSize + 18) <= 250) break;
+            }
+
+            const lineHeight = 42;
+            const startY = 205;
+            wrappedLines.forEach((textLine, index) => {
+                c.fillText(textLine, 450, startY + index * lineHeight);
+            });
+
+            // Pastki imzo
+            c.fillStyle = '#ef4444';
+            c.font = 'bold 22px Montserrat, sans-serif';
+            c.fillText('🎅 2027 — Mo‘jizalar va Baxt Yili 🎄', 450, 520);
+
+            cardCanvas.toBlob(async (blob) => {
+                if (!blob) {
+                    showToast("Otkritka rasmini yaratib bo'lmadi");
+                    return;
+                }
+
+                const file = new File([blob], 'Yangi-Yil-Tabrigi-2027.png', { type: 'image/png' });
+                if (navigator.share && navigator.canShare?.({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Yangi yil 2027 tabrigi',
+                            text: currentFullText
+                        });
+                        haptic('notification', 'success');
+                        showToast("✅ Otkritka ulashildi!");
+                    } catch (error) {
+                        if (error.name === 'AbortError') {
+                            showToast("Ulashish bekor qilindi");
+                        } else {
+                            downloadPostcardFile(blob);
+                        }
+                    }
+                } else {
+                    downloadPostcardFile(blob);
+                }
+            }, 'image/png');
+        }
+
+        function downloadPostcardFile(blob) {
+            const link = document.createElement('a');
+            link.download = 'Yangi-Yil-Tabrigi-2027.png';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            showToast("PNG yuklandi. Uni Telegram chatida yuboring.");
+        }
+
+        // --- CANVAS ANIMATSIYASI ---
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const snowColors = ['#ffffff', '#bae6fd', '#7dd3fc', '#cbd5e1'];
+        const snowflakes = Array.from({ length: 130 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 4 + 2,
+            speedY: Math.random() * 1.3 + 0.5,
+            speedX: Math.random() * 0.6 - 0.3,
+            color: snowColors[Math.floor(Math.random() * snowColors.length)]
+        }));
+
+        let sparkles = [];
+        let rockets = [];
+        const sparkColors = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#f97316'];
+
+        function createSparkBurst(x, y, count, power = 6) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * power + 2;
+                sparkles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 4 + 2,
+                    color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.01
+                });
+            }
+        }
+
+        function launchSingleRocket(targetX, targetY) {
+            rockets.push({
+                x: targetX + (Math.random() - 0.5) * 100,
+                y: height,
+                tx: targetX,
+                ty: targetY,
+                vy: -13 - Math.random() * 4,
+                color: sparkColors[Math.floor(Math.random() * sparkColors.length)]
+            });
+        }
+
+        function launchFireworksShow() {
+            haptic('impact', 'heavy');
+            const centerX = width / 2;
+            const wideOffset = Math.min(240, width * 0.32);
+            const narrowOffset = Math.min(150, width * 0.2);
+            const targets = [
+                { x: centerX - wideOffset, y: height * 0.22 },
+                { x: centerX + wideOffset, y: height * 0.22 },
+                { x: centerX - narrowOffset, y: height * 0.14 },
+                { x: centerX + narrowOffset, y: height * 0.14 },
+                { x: centerX, y: height * 0.12 }
+            ];
+
+            targets.forEach((t, idx) => {
+                setTimeout(() => {
+                    launchSingleRocket(t.x, t.y);
+                }, idx * 280);
+            });
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            document.documentElement.style.setProperty('--parallax-x', `${(e.clientX / window.innerWidth - 0.5) * 24}px`);
+            document.documentElement.style.setProperty('--parallax-y', `${(e.clientY / window.innerHeight - 0.5) * 16}px`);
+            for (let i = 0; i < 3 && sparkles.length < 600; i++) {
+                sparkles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    vx: (Math.random() - 0.5) * 2.5,
+                    vy: (Math.random() - 0.5) * 2.5 + 0.5,
+                    size: Math.random() * 3 + 1.5,
+                    color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
+                    alpha: 1,
+                    decay: 0.025
+                });
+            }
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            snowflakes.forEach(flake => {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = flake.color;
+                ctx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(flake.y * 0.01) * 0.4;
+
+                if (flake.y > height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
+                if (flake.x > width) flake.x = 0;
+                if (flake.x < 0) flake.x = width;
+            });
+
+            for (let i = flyingSnowballs.length - 1; i >= 0; i--) {
+                const sb = flyingSnowballs[i];
+                sb.progress += 0.09;
+                const currX = sb.x + (sb.tx - sb.x) * sb.progress;
+                const currY = sb.y + (sb.ty - sb.y) * sb.progress - Math.sin(sb.progress * Math.PI) * 50;
+                const radius = 20 * (1 - sb.progress * 0.4);
+
+                ctx.beginPath();
+                ctx.arc(currX, currY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#0284c7';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if (sb.progress >= 1) {
+                    const sRect = santa.getBoundingClientRect();
+                    const sCenterX = sRect.left + sRect.width / 2;
+                    const sCenterY = sRect.top + sRect.height / 2;
+                    const dist = Math.hypot(currX - sCenterX, currY - sCenterY);
+
+                    if (sb.isHit || dist < 95) {
+                        registerHit(sCenterX, sCenterY);
+                    }
+                    flyingSnowballs.splice(i, 1);
+                }
+            }
+
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                r.y += r.vy;
+                r.x += (r.tx - r.x) * 0.06;
+
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = r.color;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = r.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if (r.y <= r.ty) {
+                    playFireworkBoom();
+                    createSparkBurst(r.x, r.y, 90, 9.5);
+                    rockets.splice(i, 1);
+                }
+            }
+
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const s = sparkles[i];
+                ctx.save();
+                ctx.globalAlpha = s.alpha;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fillStyle = s.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = s.color;
+                ctx.fill();
+                ctx.restore();
+
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.07;
+                s.vx *= 0.98;
+                s.alpha -= s.decay;
+
+                if (s.alpha <= 0) {
+                    sparkles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
